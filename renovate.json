@@ -3,8 +3,8 @@
   "extends": ["local>deftmartian/renovate"],
   "packageRules": [
     {
-      "description": "Trivy is pinned by version and SHA-256 in ci.yml: recompute and verify the checksum in the same PR",
-      "matchDepNames": ["aquasecurity/trivy"],
+      "description": "Trivy is pinned by version and SHA-256 in ci.yml: recompute and verify the checksum in the same PR. Matches every update, not just Trivy: a grouped branch runs the post-upgrade task of whichever update sorts first, so every member must carry it. The script is a no-op when the checksum is already current.",
+      "matchPackageNames": ["*"],
       "postUpgradeTasks": {
         "commands": ["scripts/renovate-checksums"],
         "fileFilters": [".forgejo/workflows/ci.yml"],

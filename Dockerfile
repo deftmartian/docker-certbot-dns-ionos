@@ -56,6 +56,7 @@ ENV IMAGE_VERSION="${IMAGE_VERSION}" \
 
 # hadolint ignore=DL3018
 RUN set -eux; \
+    apk upgrade --no-cache; \
     apk add --no-cache --upgrade \
         su-exec \
         util-linux \

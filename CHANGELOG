@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Update Certbot to v5.11.0 and build Supercronic with Go 1.26.12. The weekly
+  scan was failing on five HIGH advisories in the Go 1.26.10 standard library
+  (CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049 and
+  CVE-2026-97053).
+
 ## 2026.11.03
 
 - Build, test and publish on Forgejo (git.deftmartian.dev), the primary

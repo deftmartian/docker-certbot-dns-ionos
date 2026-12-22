@@ -46,7 +46,7 @@ existing `/certbot` volume and create its crontab. It then uses `su-exec` to
 replace itself with Supercronic as the configured unprivileged UID and GID.
 There is no persistent root helper inside the running container.
 
-Supercronic 0.2.47 is built from source with Go 1.26.10 so the final binary does
+Supercronic 0.2.47 is built from source with Go 1.26.12 so the final binary does
 not inherit the vulnerable Go standard library used by the upstream 0.2.47
 release asset.
 

@@ -7,7 +7,7 @@ variable "VERSION" {
 }
 
 variable "IMAGE_VERSION" {
-  default = "2026.11.03"
+  default = "2026.12.21"
 }
 
 variable "CERTBOT_VERSION" {

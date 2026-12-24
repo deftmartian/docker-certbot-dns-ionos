@@ -97,7 +97,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
-          docker run --privileged --rm tonistiigi/binfmt:qemu-v9.2.2 --install arm64,arm >/dev/null
+          docker run --privileged --rm tonistiigi/binfmt:qemu-v9.2.2@sha256:1b804311fe87047a4c96d38b4b3ef6f62fca8cd125265917a9e3dc3c996c39e6 --install arm64,arm >/dev/null
           docker buildx inspect certbot-multi >/dev/null 2>&1 || docker buildx create --name certbot-multi --driver docker-container >/dev/null
           docker buildx build --builder certbot-multi --platform linux/amd64,linux/arm64,linux/arm/v6 .
 
@@ -133,6 +133,12 @@ jobs:
           test "${GITHUB_REF_NAME}" = "$(sed -n 's/^ARG IMAGE_VERSION=//p' Dockerfile)"
           grep -Fxq "## ${GITHUB_REF_NAME}" CHANGELOG
 
+      # A privileged third-party image: pinned by digest, and run before any token is in the environment.
+      - name: Emulators for the other platforms
+        if: env.RELEASE == '1'
+        run: |
+          docker run --privileged --rm tonistiigi/binfmt:qemu-v9.2.2@sha256:1b804311fe87047a4c96d38b4b3ef6f62fca8cd125265917a9e3dc3c996c39e6 --install arm64,arm >/dev/null
+
       - name: Registry tokens from OpenBao (role publish-certbot)
         if: env.RELEASE == '1'
         run: |
@@ -164,7 +170,6 @@ jobs:
         if: env.RELEASE == '1'
         run: |
           set -euo pipefail
-          docker run --privileged --rm tonistiigi/binfmt:qemu-v9.2.2 --install arm64,arm >/dev/null
           docker buildx inspect certbot-multi >/dev/null 2>&1 || docker buildx create --name certbot-multi --driver docker-container >/dev/null
           tags=""
           for image in "$FORGEJO_IMAGE" "$GHCR_IMAGE"; do

@@ -52,7 +52,10 @@ release asset.
 
 The scheduled command runs `certbot certonly` with `--keep-until-expiring`, so
 it checks the requested certificate lineage on every schedule and only renews
-when needed.
+when needed. By default it requests ECDSA P-384 (`secp384r1`) keys; if an
+existing live certificate's key type or size differs from the configured
+`IONOS_KEY_TYPE`, `IONOS_ELLIPTIC_CURVE`, or `IONOS_RSA_KEY_SIZE`, it appends
+`--force-renewal` once to migrate the lineage cleanly.
 
 ## Required configuration
 
@@ -63,6 +66,9 @@ when needed.
 | `IONOS_DOMAINS` | Comma-separated certificate domains |
 | `IONOS_PROPAGATION` | Seconds to wait for DNS propagation |
 | `IONOS_EMAIL` | Email passed to Certbot for ACME registration |
+| `IONOS_KEY_TYPE` | Certificate key type: `ecdsa` or `rsa` (default `ecdsa`) |
+| `IONOS_ELLIPTIC_CURVE` | Elliptic curve when `IONOS_KEY_TYPE=ecdsa`: `secp256r1`, `secp384r1`, or `secp521r1` (default `secp384r1`) |
+| `IONOS_RSA_KEY_SIZE` | RSA key size when `IONOS_KEY_TYPE=rsa`: `2048`, `3072`, or `4096` (default `4096`) |
 | `IONOS_ARGS` | Optional whitespace-separated additional Certbot arguments |
 | `USER_UID` | Runtime UID for Supercronic and Certbot (default `1000`) |
 | `USER_GID` | Runtime GID for Supercronic and Certbot (default `1000`) |

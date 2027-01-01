@@ -16,6 +16,34 @@ case "${IONOS_PROPAGATION}" in
         ;;
 esac
 
+IONOS_KEY_TYPE="${IONOS_KEY_TYPE:-ecdsa}"
+IONOS_ELLIPTIC_CURVE="${IONOS_ELLIPTIC_CURVE:-secp384r1}"
+IONOS_RSA_KEY_SIZE="${IONOS_RSA_KEY_SIZE:-4096}"
+
+case "${IONOS_KEY_TYPE}" in
+    ecdsa|rsa) ;;
+    *)
+        echo "Invalid IONOS_KEY_TYPE: ${IONOS_KEY_TYPE} (expected ecdsa or rsa)" >&2
+        exit 1
+        ;;
+esac
+
+case "${IONOS_ELLIPTIC_CURVE}" in
+    secp256r1|secp384r1|secp521r1) ;;
+    *)
+        echo "Invalid IONOS_ELLIPTIC_CURVE: ${IONOS_ELLIPTIC_CURVE} (expected secp256r1, secp384r1, or secp521r1)" >&2
+        exit 1
+        ;;
+esac
+
+case "${IONOS_RSA_KEY_SIZE}" in
+    2048|3072|4096) ;;
+    *)
+        echo "Invalid IONOS_RSA_KEY_SIZE: ${IONOS_RSA_KEY_SIZE} (expected 2048, 3072, or 4096)" >&2
+        exit 1
+        ;;
+esac
+
 validate_runtime_id() {
     runtime_id_name=$1
     runtime_id=$2

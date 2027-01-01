@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 2027.01.01
+
+- Default to ECDSA P-384 (`secp384r1`) certificates via `IONOS_KEY_TYPE`,
+  `IONOS_ELLIPTIC_CURVE`, and `IONOS_RSA_KEY_SIZE` (default RSA size `4096`).
+- Automatically reissue an existing lineage once with `--force-renewal
+  --new-key` and `--cert-name` when its key type or size differs from the
+  configured settings.
+- Update Certbot to v5.12.1.
+- Pin the QEMU binfmt emulator image by digest and run it before reading
+  registry tokens, and fetch publish registry tokens from OpenBao (role
+  `publish-certbot`).
+
 ## 2026.12.21
 
 - Update Certbot to v5.11.0 and build Supercronic with Go 1.26.12. The weekly

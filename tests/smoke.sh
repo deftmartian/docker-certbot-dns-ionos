@@ -151,6 +151,72 @@ if "${container_runtime}" exec --user "${expected_uid}:${expected_gid}" \
     exit 1
 fi
 
+if "${container_runtime}" exec --user "${expected_uid}:${expected_gid}" \
+    --env IONOS_KEY_TYPE=dsa \
+    "${container_name}" /certbot_script.sh >/dev/null 2>&1; then
+    echo "certbot_script.sh accepted invalid IONOS_KEY_TYPE=dsa" >&2
+    exit 1
+fi
+
+if "${container_runtime}" exec --user "${expected_uid}:${expected_gid}" \
+    --env IONOS_ELLIPTIC_CURVE=secp192r1 \
+    "${container_name}" /certbot_script.sh >/dev/null 2>&1; then
+    echo "certbot_script.sh accepted invalid IONOS_ELLIPTIC_CURVE=secp192r1" >&2
+    exit 1
+fi
+
+if "${container_runtime}" exec --user "${expected_uid}:${expected_gid}" \
+    --env IONOS_RSA_KEY_SIZE=1024 \
+    "${container_name}" /certbot_script.sh >/dev/null 2>&1; then
+    echo "certbot_script.sh accepted invalid IONOS_RSA_KEY_SIZE=1024" >&2
+    exit 1
+fi
+
+"${container_runtime}" exec -i --user "${expected_uid}:${expected_gid}" \
+    "${container_name}" python - <<'PY'
+import datetime, os, tempfile
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from cryptography.x509.oid import NameOID
+
+def make_cert(path, key):
+    subject = issuer = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "smoke-test.example")])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(issuer)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=1))
+        .not_valid_after(now + datetime.timedelta(days=1))
+        .sign(key, hashes.SHA384())
+    )
+    with open(path, "wb") as fh:
+        fh.write(cert.public_bytes(serialization.Encoding.PEM))
+
+def matches(path, want_type, want_curve, want_rsa_bits):
+    with open(path, "rb") as fh:
+        pub = x509.load_pem_x509_certificate(fh.read()).public_key()
+    if want_type == "ecdsa":
+        return isinstance(pub, ec.EllipticCurvePublicKey) and pub.curve.name == want_curve
+    return isinstance(pub, rsa.RSAPublicKey) and pub.key_size == int(want_rsa_bits)
+
+with tempfile.TemporaryDirectory() as tmp:
+    p256 = os.path.join(tmp, "p256.pem")
+    p384 = os.path.join(tmp, "p384.pem")
+    r4096 = os.path.join(tmp, "r4096.pem")
+    make_cert(p256, ec.generate_private_key(ec.SECP256R1()))
+    make_cert(p384, ec.generate_private_key(ec.SECP384R1()))
+    make_cert(r4096, rsa.generate_private_key(public_exponent=65537, key_size=4096))
+
+    assert not matches(p256, "ecdsa", "secp384r1", "4096")
+    assert matches(p384, "ecdsa", "secp384r1", "4096")
+    assert not matches(r4096, "ecdsa", "secp384r1", "4096")
+    assert matches(r4096, "rsa", "secp384r1", "4096")
+PY
+
 "${container_runtime}" exec --user "${expected_uid}:${expected_gid}" \
     "${container_name}" certbot --version
 "${container_runtime}" exec --user "${expected_uid}:${expected_gid}" \

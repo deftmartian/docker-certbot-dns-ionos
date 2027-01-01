@@ -153,7 +153,10 @@ sys.exit(0 if ok else 2)
 PY
     if [ "${check_rc}" -eq 2 ]; then
         echo "Existing certificate for ${lineage_name} does not match requested key parameters (${requested_key_desc}); forcing one-time renewal" >&2
-        set -- "$@" --force-renewal
+        set -- "$@" --force-renewal --new-key
+        if [ "${has_custom_cert_name}" -eq 0 ]; then
+            set -- "$@" --cert-name "${lineage_name}"
+        fi
     elif [ "${check_rc}" -ne 0 ]; then
         echo "Warning: unable to inspect existing certificate ${cert_file} (exit ${check_rc}); skipping automatic key-type renewal" >&2
     fi
